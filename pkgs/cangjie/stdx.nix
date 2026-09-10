@@ -7,6 +7,7 @@
   libxcrypt,
   openssl,
   ncurses6,
+  cangjie,
   cangjie-unwrapped,
   useFlatbuffers ? (cjver >= "1.1"),
   ...
@@ -32,8 +33,9 @@ pkgs.llvmPackages.stdenv.mkDerivation {
     libxcrypt
     openssl
     ncurses6
-    cangjie-unwrapped
-  ];
+  ]
+  # 1.2.0 links macro libs with crt objects, which only the FHS-wrapped cjc finds
+  ++ (if cjver >= "1.2" then [ cangjie ] else [ cangjie-unwrapped ]);
   nativeBuildInputs = with pkgs; [
     cmake
     ninja

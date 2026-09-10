@@ -1,5 +1,6 @@
 {
   stdenv,
+  lib,
   cangjie-all-unwrapped,
   cangjie-stdx,
   makeWrapper,
@@ -17,6 +18,10 @@ let
           gccNGPackages_15.libgcc
         ];
     }).fhsenv;
+  # cjc only uses --sysroot for crt files, so 1.2.0 links need the sysroot libs
+  # (libstdc++, libgcc_s) on the linker search path explicitly
+  libFlags = lib.optionalString (lib.versionAtLeast cangjie-all-unwrapped.version "1.2")
+    " --link-options=-L${fhsenv}/usr/lib64";
 in
 stdenv.mkDerivation {
   pname = "cangjie-with-tools";
@@ -35,7 +40,7 @@ stdenv.mkDerivation {
     done
     makeWrapper ${cangjie-all-unwrapped}/bin/cjc $out/bin/cjc \
       --prefix PATH : "${fhsenv}/bin" \
-      --add-flags "--sysroot ${fhsenv}"
+      --add-flags "--sysroot ${fhsenv}${libFlags}"
     makeWrapper ${cangjie-all-unwrapped}/bin/cjpm $out/bin/cjpm \
       --prefix PATH : "$out/bin" \
       --set-default CANGJIE_STDX_PATH "${cangjie-stdx}/static/stdx"

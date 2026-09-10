@@ -11,6 +11,7 @@
   cangjie-runtime,
   patchFlatbuffers ? (cjver < "1.1"),
   patchLibASTCopy ? (cjver >= "1.1"),
+  patchLibASTCopyDeterministic ? (cjver >= "1.2"),
   ...
 }:
 let
@@ -50,6 +51,11 @@ pkgs.llvmPackages.stdenv.mkDerivation {
     '')
     + (lib.optionalString patchLibASTCopy ''
       sed -i '/COMMAND[[:space:]]\+''${TARGET_AR}[[:space:]]\+q[[:space:]]\+''${AST_FFI_LIB}/i\
+        COMMAND chmod u+w ''${AST_FFI_LIB}
+      ' cangjie_runtime/stdlib/libs/std/ast/native/CMakeLists.txt
+    '')
+    + (lib.optionalString patchLibASTCopyDeterministic ''
+      sed -i '/COMMAND[[:space:]]\+''${TARGET_AR}[[:space:]]\+qD[[:space:]]\+''${AST_FFI_LIB}/i\
         COMMAND chmod u+w ''${AST_FFI_LIB}
       ' cangjie_runtime/stdlib/libs/std/ast/native/CMakeLists.txt
     '')

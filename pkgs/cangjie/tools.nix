@@ -19,12 +19,15 @@ pkgs.llvmPackages.stdenv.mkDerivation {
   version = cjver;
   srcs = builtins.filter (
     x:
-    builtins.elem x.name [
-      "cangjie_tools"
-      "flatbuffers-release"
-      "sqlite3"
-      "json"
-    ]
+    builtins.elem x.name (
+      [
+        "cangjie_tools"
+        "flatbuffers-release"
+        "sqlite3"
+        "json"
+      ]
+      ++ lib.optional (cjver >= "1.2") "libuv"
+    )
   ) cjsrcs;
   sourceRoot = ".";
   buildInputs = [
@@ -64,6 +67,11 @@ pkgs.llvmPackages.stdenv.mkDerivation {
   + (lib.optionalString (cjver >= "1.1") ''
     ln -s ../../../sqlite3 cangjie_tools/cangjie-language-server/third_party/sqlite3
     sed -i -e 's/        build_sqlite_amalgamation()/    build_sqlite_amalgamation()/' cangjie_tools/cangjie-language-server/build/build.py
+  '')
+  + (lib.optionalString (cjver >= "1.2") ''
+    # cjpm 1.2.0 clones libuv from the network at build time
+    mkdir -p cangjie_tools/cjpm/cpp/third_party
+    ln -s ../../../../libuv cangjie_tools/cjpm/cpp/third_party/libuv
   '');
   dontConfigure = true;
   buildPhase = ''

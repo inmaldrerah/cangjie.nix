@@ -96,7 +96,7 @@ pkgs.llvmPackages.stdenv.mkDerivation {
         --no-tests \
         --target-lib=${ncurses6}/lib \
         --build-cjdb \
-        -j32
+        -j32${lib.optionalString (cjver >= "1.2") " -v ${cjver}"}
     python3 build.py install
     cd -
   '';

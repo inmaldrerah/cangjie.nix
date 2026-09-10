@@ -45,7 +45,7 @@ let
           runHook postInstall
         '';
       };
-      cangjie-stdx = pkgs.callPackage ./stdx.nix ({ inherit cangjie-unwrapped; } // args);
+      cangjie-stdx = pkgs.callPackage ./stdx.nix ({ inherit cangjie cangjie-unwrapped; } // args);
       cangjie = pkgs.callPackage ./wrapper.nix { inherit cangjie-unwrapped; };
       cangjie-tools = pkgs.callPackage ./tools.nix (
         { inherit cangjie cangjie-unwrapped cangjie-stdx; } // args
@@ -159,8 +159,5 @@ in
 makeCangjiePkgs {
   versions = (pkgs.callPackage (import ./versions) { });
   defaultVersion = "1.0.5";
-  aliases = {
-    "1.1.0" = "1.1.0-alpha.20260105020002";
-    "1.1.0-alpha" = "1.1.0-alpha.20260105020002";
-  };
+  aliases = { };
 }
