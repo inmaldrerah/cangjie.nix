@@ -21,6 +21,7 @@ let
           llvmPackages.libcxxClang
         ];
     }).fhsenv;
+  ldsoFlags = " --link-options=--dynamic-linker=${fhsenv}/usr/lib64/ld-linux-x86-64.so.2";
 in
 stdenv.mkDerivation {
   pname = "cangjie-bin";
@@ -39,7 +40,7 @@ stdenv.mkDerivation {
     done
     makeWrapper ${cangjie-unwrapped}/bin/cjc $out/bin/cjc \
       --prefix PATH : "${fhsenv}/bin" \
-      --add-flags "--sysroot ${fhsenv}"
+      --add-flags "--sysroot ${fhsenv}${ldsoFlags}"
     makeWrapper ${cangjie-unwrapped}/bin/cjpm $out/bin/cjpm \
       --prefix LD_LIBRARY_PATH : "${openssl.out}/lib"
   '';
